@@ -1,7 +1,6 @@
 import gc
 import inspect
 import io
-import os
 import pickle
 import sys
 import tempfile
@@ -34,10 +33,54 @@ from process.prediction.predict_data import predict_data as run_predict_data
 from process.training.train_model import train_model as run_train_model
 
 st.set_page_config(
-    page_title="Deep Learning Stream (Local)",
+    page_title="Deep Learning Stream",
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+import os
+import psutil
+import streamlit as st
+
+st.set_page_config(page_title="Training Note", layout="centered")
+
+st.markdown(
+    """
+    <style>
+    .st-key-note_box {
+        background-color: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        border-radius: 16px;
+        padding: 16px 20px;
+    }
+    /* İçerideki tüm elemanların kendi arka planını kapat */
+    .st-key-note_box * {
+        background-color: transparent !important;
+        box-shadow: none !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+with st.container(key="note_box"):   # border=True yok
+    st.title("Model Training Note")
+    st.write("**Quotas:** 512 MB RAM · ~0.1 CPU (no GPU) · 15-min spin-down · 750 hrs/mo")
+
+    proc = psutil.Process(os.getpid())
+    rss_mb = proc.memory_info().rss / (1024 * 1024)
+    st.metric("Current Process RAM (RSS)", f"{rss_mb:.1f} MB / 512 MB")
+
+    st.markdown(
+        """
+        ### Notes
+        - Memory: Please avoid large data copies; keep datasets compact and use lightweight CPU estimators.
+        - Compute & Time: No GPU and shared ~0.1 CPU; please run short experiments rather than heavy training jobs.
+        """
+    )
+
+
+
 
 st.markdown(
     """
@@ -888,7 +931,7 @@ with st.sidebar:
         gc.collect()
         st.rerun()
 
-st.title("Deep Learning Stream Pipeline")
+st.title("Deep Learning Stream")
 
 tab_upload, tab_prep, tab_split, tab_train, tab_pred, tab_eval, tab_oneclick = st.tabs([
     "1. Upload",
